@@ -311,135 +311,174 @@
                 </button>
               </div>
 
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Plat Nomor</label>
-                  <input
-                    type="text"
-                    id="licensePlate"
-                    class="form-control"
-                    required
-                  />
-                </div>
-              </div>
+              
 
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Second</label>
-                  <div class="input-group">
+              <div class="border rounded p-3 mt-3">
+                <h6 class="mb-1">Mandatory Data</h6>
+                <div class="text-muted small mb-2">Wajib diisi untuk semua kendaraan.</div>
+
+                <div class="row">
+                  <div class="col-md-6">
+                    <label class="form-label">Plat Nomor</label>
+                    <input
+                      type="text"
+                      id="licensePlate"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Second</label>
+                    <div class="input-group">
+                      <input
+                        type="number"
+                        id="second"
+                        class="form-control"
+                        value="10"
+                      />
+                      <button
+                        class="btn btn-warning"
+                        id="regenerateSecondBtn"
+                        type="button"
+                      >
+                        Generate
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mt-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Minimal Speed</label>
                     <input
                       type="number"
-                      id="second"
+                      id="minSpeed"
                       class="form-control"
-                      value="10"
+                      value="0"
                     />
-                    <button
-                      class="btn btn-warning"
-                      id="regenerateSecondBtn"
-                      type="button"
-                    >
-                      Generate
-                    </button>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Maksimal Speed</label>
+                    <input
+                      type="number"
+                      id="maxSpeed"
+                      class="form-control"
+                      value="120"
+                    />
                   </div>
                 </div>
               </div>
 
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Minimal Speed</label>
-                  <input
-                    type="number"
-                    id="minSpeed"
-                    class="form-control"
-                    value="0"
-                  />
+              <div class="alert alert-warning small mt-3 mb-0">
+                <strong>Sebelum test:</strong> pastikan mapping sensor dan pincode
+                kendaraan yang ingin di-test sudah sesuai. Cek di Metabase:
+                <a class="metabase-link" href="https://dashboard.mceasy.com/question/13762-get-device-sensor?license_plate=&imei=" target="_blank" rel="noopener">Get Device Sensor</a>.
+                Aktifkan hanya sensor yang memang ter-mapping di kendaraan tersebut.
+              </div>
+
+              <div class="border rounded p-3 mt-3">
+                <h6 class="mb-1">Sensor Temperature</h6>
+                <div class="text-muted small mb-2">
+                  Centang sensor yang dipakai. Nilai naik dari Min sebesar Interval
+                  per baris sampai Max, lalu turun lagi ke Min (bolak-balik).
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label">Maksimal Speed</label>
-                  <input
-                    type="number"
-                    id="maxSpeed"
-                    class="form-control"
-                    value="120"
-                  />
+                <div class="form-check">
+                  <input class="form-check-input sensor-toggle" type="checkbox" id="en_dallasTemperature1" data-sensor="dallasTemperature1" checked />
+                  <label class="form-check-label" for="en_dallasTemperature1">dallasTemperature1</label>
+                </div>
+                <div class="row g-2 mt-1" id="fields_dallasTemperature1">
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Min (&deg;C)</label>
+                    <input type="number" step="0.1" id="min_dallasTemperature1" class="form-control form-control-sm" value="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Max (&deg;C)</label>
+                    <input type="number" step="0.1" id="max_dallasTemperature1" class="form-control form-control-sm" value="10" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Interval (&deg;C/baris)</label>
+                    <input type="number" step="0.1" id="interval_dallasTemperature1" class="form-control form-control-sm" value="1" />
+                  </div>
+                </div>
+                <div class="form-check mt-2">
+                  <input class="form-check-input sensor-toggle" type="checkbox" id="en_dallasTemperature2" data-sensor="dallasTemperature2" checked />
+                  <label class="form-check-label" for="en_dallasTemperature2">dallasTemperature2</label>
+                </div>
+                <div class="row g-2 mt-1" id="fields_dallasTemperature2">
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Min (&deg;C)</label>
+                    <input type="number" step="0.1" id="min_dallasTemperature2" class="form-control form-control-sm" value="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Max (&deg;C)</label>
+                    <input type="number" step="0.1" id="max_dallasTemperature2" class="form-control form-control-sm" value="10" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Interval (&deg;C/baris)</label>
+                    <input type="number" step="0.1" id="interval_dallasTemperature2" class="form-control form-control-sm" value="1" />
+                  </div>
+                </div>
+                <div class="form-check mt-2">
+                  <input class="form-check-input sensor-toggle" type="checkbox" id="en_dallasTemperature3" data-sensor="dallasTemperature3" />
+                  <label class="form-check-label" for="en_dallasTemperature3">dallasTemperature3</label>
+                </div>
+                <div class="row g-2 mt-1 d-none" id="fields_dallasTemperature3">
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Min (&deg;C)</label>
+                    <input type="number" step="0.1" id="min_dallasTemperature3" class="form-control form-control-sm" value="0" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Max (&deg;C)</label>
+                    <input type="number" step="0.1" id="max_dallasTemperature3" class="form-control form-control-sm" value="10" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Interval (&deg;C/baris)</label>
+                    <input type="number" step="0.1" id="interval_dallasTemperature3" class="form-control form-control-sm" value="1" />
+                  </div>
                 </div>
               </div>
 
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Minimal Temperature 1</label>
-                  <input
-                    type="number"
-                    id="minTemp1"
-                    class="form-control"
-                    value="0"
-                  />
+              <div class="border rounded p-3 mt-3">
+                <h6 class="mb-1">Sensor Digital Input</h6>
+                <div class="text-muted small mb-2">
+                  Bisa dipakai untuk sensor <strong>door</strong> atau
+                  <strong>refrigerator</strong>. Nilainya boolean (1 = aktif/terbuka,
+                  0 = tidak aktif/tertutup). Default mengikuti ACC dan bisa diubah per
+                  baris di tabel.
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label">Maksimal Temperature 1</label>
-                  <input
-                    type="number"
-                    id="maxTemp1"
-                    class="form-control"
-                    value="0"
-                  />
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="en_digitalInput2" data-sensor="digitalInput2" checked />
+                  <label class="form-check-label" for="en_digitalInput2">digitalInput2</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="en_digitalInput3" data-sensor="digitalInput3" />
+                  <label class="form-check-label" for="en_digitalInput3">digitalInput3</label>
                 </div>
               </div>
 
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Minimal Temperature 2</label>
-                  <input
-                    type="number"
-                    id="minTemp2"
-                    class="form-control"
-                    value="0"
-                  />
+              <div class="border rounded p-3 mt-3">
+                <h6 class="mb-1">Sensor Ultrasonic Fuel</h6>
+                <div class="text-muted small mb-2">
+                  Dipakai untuk <strong>fuel sensor</strong> (ketinggian, cm). Nilai naik
+                  dari Min sebesar Interval per baris, maksimal Max.
                 </div>
-                <div class="col-md-6">
-                  <label class="form-label">Maksimal Temperature 2</label>
-                  <input
-                    type="number"
-                    id="maxTemp2"
-                    class="form-control"
-                    value="0"
-                  />
+                <div class="form-check">
+                  <input class="form-check-input sensor-toggle" type="checkbox" id="en_ultrasonicFuel" data-sensor="ultrasonicFuel" checked />
+                  <label class="form-check-label" for="en_ultrasonicFuel">ultrasonicFuel</label>
                 </div>
-              </div>
-
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Interval Fuel (cm per row)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    id="intervalFuel"
-                    class="form-control"
-                    value="0.05"
-                  />
-                </div>
-              </div>
-
-              <div class="row mt-3">
-                <div class="col-md-6">
-                  <label class="form-label">Minimal Fuel (Ultrasonic, cm)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    id="minFuel"
-                    class="form-control"
-                    value="20"
-                  />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label">Maksimal Fuel (Ultrasonic, cm)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    id="maxFuel"
-                    class="form-control"
-                    value="60"
-                  />
+                <div class="row g-2 mt-1" id="fields_ultrasonicFuel">
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Min (cm)</label>
+                    <input type="number" step="0.1" id="min_ultrasonicFuel" class="form-control form-control-sm" value="20" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Max (cm)</label>
+                    <input type="number" step="0.1" id="max_ultrasonicFuel" class="form-control form-control-sm" value="60" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small mb-0">Interval (cm/baris)</label>
+                    <input type="number" step="0.01" id="interval_ultrasonicFuel" class="form-control form-control-sm" value="0.05" />
+                  </div>
                 </div>
               </div>
 
@@ -749,13 +788,20 @@
             <div class="table-responsive">
               <table class="table table-sm table-bordered align-middle small">
                 <tbody>
+                  <tr><th colspan="2" class="table-light">Mandatory Data</th></tr>
                   <tr><th>Plat Nomor</th><td>Dipakai sebagai nama file export.</td></tr>
                   <tr><th>Second</th><td>Selisih detik antar baris (default 10, sesuai interval kirim GPS).</td></tr>
                   <tr><th>Min / Max Speed</th><td>Rentang speed acak per baris (baris pertama = 0).</td></tr>
-                  <tr><th>Min / Max Temperature 1 &amp; 2</th><td>Rentang suhu.</td></tr>
-                  <tr><th>Interval / Min / Max Fuel</th><td>Fuel (ultrasonic, cm) naik dari Min sebesar Interval per baris, maksimal Max.</td></tr>
+                  <tr><th colspan="2" class="table-light">Sensor (opsional, centang yang dipakai)</th></tr>
+                  <tr><th>dallasTemperature1&ndash;3</th><td>Suhu naik dari Min sebesar Interval per baris sampai Max, lalu turun lagi ke Min (bolak-balik).</td></tr>
+                  <tr><th>digitalInput2&ndash;3</th><td>Untuk door / refrigerator (1/0). Default mengikuti ACC, bisa diubah per baris di tabel.</td></tr>
+                  <tr><th>ultrasonicFuel</th><td>Fuel sensor (cm), naik dari Min sebesar Interval per baris, maksimal Max.</td></tr>
                 </tbody>
               </table>
+            </div>
+            <div class="alert alert-warning py-2 small">
+              Pastikan mapping sensor dan pincode kendaraan sudah sesuai sebelum test.
+              Cek di Metabase: <a class="metabase-link" href="https://dashboard.mceasy.com/question/13762-get-device-sensor?license_plate=&imei=" target="_blank" rel="noopener">Get Device Sensor</a>.
             </div>
 
             <h6 class="mt-4">5. Rapikan tabel (opsional)</h6>
@@ -775,8 +821,10 @@
             <h6 class="mt-4">6. Export</h6>
             <p>
               Klik tombol export di atas tabel. Kolom:
-              <code>second, Longitude, Latitude, Satellites, Speed, acc, digitalInput2,
-              ultrasonicFuel, dallasTemperature1, dallasTemperature2</code>.
+              <code>second, Longitude, Latitude, Satellites, Speed, acc</code>, lalu
+              hanya sensor yang aktif dengan urutan <code>digitalInput2, digitalInput3,
+              ultrasonicFuel, dallasTemperature1, dallasTemperature2, dallasTemperature3</code>.
+              Sensor yang tidak dicentang tidak ikut di-export.
             </p>
 
             <h6 class="mt-4">Perlu diperhatikan</h6>
@@ -1844,10 +1892,30 @@
         }
       }
 
+      // Urutan kolom sensor di tabel dan file export.
+      const SENSOR_COLUMNS = [
+        { key: "digitalInput2", type: "digital" },
+        { key: "digitalInput3", type: "digital" },
+        { key: "ultrasonicFuel", type: "fuel" },
+        { key: "dallasTemperature1", type: "temp" },
+        { key: "dallasTemperature2", type: "temp" },
+        { key: "dallasTemperature3", type: "temp" },
+      ];
+
       class CoordinateTableManager {
         constructor(options) {
           this.resultContainer = options.resultContainer;
           this.inputs = options.inputs;
+          // Sensor yang aktif saat tabel terakhir dibuat (dipakai untuk stop row & export).
+          this.activeSensors = [];
+
+          document.querySelectorAll(".sensor-toggle").forEach((toggle) => {
+            toggle.addEventListener("change", () => {
+              document
+                .getElementById(`fields_${toggle.dataset.sensor}`)
+                .classList.toggle("d-none", !toggle.checked);
+            });
+          });
           this.stopDurationModalEl = document.getElementById("stopDurationModal");
           this.stopDurationForm = document.getElementById("stopDurationForm");
           this.stopDurationInput = document.getElementById("stopDurationInput");
@@ -1887,13 +1955,6 @@
             second: this.getNumericInput("second"),
             minSpeed: this.getNumericInput("minSpeed"),
             maxSpeed: this.getNumericInput("maxSpeed"),
-            minTemp1: this.getNumericInput("minTemp1"),
-            maxTemp1: this.getNumericInput("maxTemp1"),
-            minTemp2: this.getNumericInput("minTemp2"),
-            maxTemp2: this.getNumericInput("maxTemp2"),
-            intervalFuel: parseFloat(this.inputs.intervalFuel.value),
-            minFuel: parseFloat(this.inputs.minFuel.value),
-            maxFuel: parseFloat(this.inputs.maxFuel.value),
           };
 
           if (Number.isNaN(ranges.second) || ranges.second < 0) {
@@ -1908,36 +1969,72 @@
             throw new Error("Range speed tidak valid! Pastikan minimal <= maksimal.");
           }
 
-          if (
-            Number.isNaN(ranges.minTemp1) ||
-            Number.isNaN(ranges.maxTemp1) ||
-            ranges.minTemp1 > ranges.maxTemp1
-          ) {
-            throw new Error("Range temperature 1 tidak valid.");
-          }
-
-          if (
-            Number.isNaN(ranges.minTemp2) ||
-            Number.isNaN(ranges.maxTemp2) ||
-            ranges.minTemp2 > ranges.maxTemp2
-          ) {
-            throw new Error("Range temperature 2 tidak valid.");
-          }
-
-          if (
-            Number.isNaN(ranges.minFuel) ||
-            Number.isNaN(ranges.maxFuel) ||
-            ranges.minFuel > ranges.maxFuel ||
-            ranges.minFuel < 0
-          ) {
-            throw new Error("Range fuel tidak valid.");
-          }
-
-          if (Number.isNaN(ranges.intervalFuel) || ranges.intervalFuel <= 0) {
-            throw new Error("Interval fuel tidak valid.");
-          }
-
           return ranges;
+        }
+
+        // Baca sensor yang dicentang beserta min/max/interval-nya.
+        getActiveSensors() {
+          return SENSOR_COLUMNS.filter(
+            (sensor) => document.getElementById(`en_${sensor.key}`).checked
+          ).map((sensor) => {
+            if (sensor.type === "digital") {
+              return { ...sensor };
+            }
+
+            const min = parseFloat(document.getElementById(`min_${sensor.key}`).value);
+            const max = parseFloat(document.getElementById(`max_${sensor.key}`).value);
+            const interval = parseFloat(
+              document.getElementById(`interval_${sensor.key}`).value
+            );
+
+            if (Number.isNaN(min) || Number.isNaN(max) || min > max) {
+              throw new Error(`Range ${sensor.key} tidak valid! Pastikan minimal <= maksimal.`);
+            }
+            if (sensor.type === "fuel" && min < 0) {
+              throw new Error(`Minimal ${sensor.key} tidak boleh negatif.`);
+            }
+            if (Number.isNaN(interval) || interval <= 0) {
+              throw new Error(`Interval ${sensor.key} harus lebih dari 0.`);
+            }
+
+            return { ...sensor, min, max, interval };
+          });
+        }
+
+        // Nilai sensor untuk baris ke-index (dibulatkan 2 desimal).
+        sensorValueAt(sensor, index) {
+          const step = index * sensor.interval;
+          let value;
+
+          if (sensor.type === "fuel") {
+            value = Math.min(sensor.max, sensor.min + step);
+          } else {
+            // Temperature: bolak-balik Min -> Max -> Min.
+            const range = sensor.max - sensor.min;
+            if (range === 0) {
+              value = sensor.min;
+            } else {
+              const pos = step % (2 * range);
+              value = pos <= range ? sensor.min + pos : sensor.max - (pos - range);
+            }
+          }
+
+          return Math.round(value * 100) / 100;
+        }
+
+        buildSensorCell(sensor, value) {
+          if (sensor.type === "digital") {
+            const v = String(value);
+            return `
+              <td>
+                <select class="form-select form-select-sm sensor-input" data-sensor="${sensor.key}">
+                  <option value="1" ${v === "1" ? "selected" : ""}>1</option>
+                  <option value="0" ${v === "0" ? "selected" : ""}>0</option>
+                </select>
+              </td>`;
+          }
+
+          return `<td><input type="number" step="0.1" class="form-control form-control-sm sensor-input" data-sensor="${sensor.key}" value="${value}"></td>`;
         }
 
         renderFromCoordinates(coordinates) {
@@ -1946,6 +2043,8 @@
           }
 
           const ranges = this.getValidatedRanges();
+          const sensors = this.getActiveSensors();
+          this.activeSensors = sensors;
           let interval = 0;
 
           const rows = coordinates
@@ -1958,10 +2057,14 @@
                   : this.randomBetween(ranges.minSpeed, ranges.maxSpeed);
               const acc = index === 0 ? 0 : 1;
               const currentSecond = index === 0 ? 0 : (interval += ranges.second);
-              const fuel =
-                Math.round(
-                  Math.min(ranges.maxFuel, ranges.minFuel + index * ranges.intervalFuel) * 100
-                ) / 100;
+              const sensorCells = sensors
+                .map((sensor) =>
+                  this.buildSensorCell(
+                    sensor,
+                    sensor.type === "digital" ? acc : this.sensorValueAt(sensor, index)
+                  )
+                )
+                .join("");
 
               return `
                 <tr>
@@ -1978,15 +2081,7 @@
                       <option value="0" ${acc === 0 ? "selected" : ""}>0</option>
                     </select>
                   </td>
-                  <td>
-                    <select class="form-select form-select-sm digital-input">
-                      <option value="1" ${acc === 1 ? "selected" : ""}>1</option>
-                      <option value="0" ${acc === 0 ? "selected" : ""}>0</option>
-                    </select>
-                  </td>
-                  <td><input type="number" class="form-control form-control-sm temp1-input" value="${this.randomBetween(ranges.minTemp1, ranges.maxTemp1)}"></td>
-                  <td><input type="number" class="form-control form-control-sm temp2-input" value="${this.randomBetween(ranges.minTemp2, ranges.maxTemp2)}"></td>
-                  <td><input type="number" step="0.1" class="form-control form-control-sm ultrasonic-input" value="${fuel}"></td>
+                  ${sensorCells}
                   <td>${this.buildActionSelect()}</td>
                 </tr>
               `;
@@ -2005,10 +2100,7 @@
                   <th>Satellites</th>
                   <th>Speed</th>
                   <th>ACC</th>
-                  <th>DIGITALINPUT2</th>
-                  <th>DALLASTEMPERATURE1</th>
-                  <th>DALLASTEMPERATURE2</th>
-                  <th>ULTRASONICFUEL</th>
+                  ${sensors.map((sensor) => `<th>${sensor.key.toUpperCase()}</th>`).join("")}
                   <th>Set</th>
                 </tr>
               </thead>
@@ -2141,9 +2233,7 @@
           const lat = row.querySelector(".lat").innerText;
           const lon = row.querySelector(".lon").innerText;
           const sat = row.querySelector(".sat").innerText;
-          const temp1 = row.querySelector(".temp1-input").value;
-          const temp2 = row.querySelector(".temp2-input").value;
-          const fuel = row.querySelector(".ultrasonic-input").value;
+          const sensorValues = this.readSensorValues(row);
           const nextSibling = row.nextSibling;
 
           row.remove();
@@ -2153,13 +2243,13 @@
 
           // "Berhenti": 2 baris. "Berhenti Sejenak": 3 baris (+ baris setelah interval), berwarna orange.
           const stopRows = [
-            this.createStopRow(seq, originalSecond, lat, lon, 0, 1, sat, temp1, temp2, fuel, extraClass),
-            this.createStopRow(seq, originalSecond + stopDuration, lat, lon, 0, 0, sat, temp1, temp2, fuel, extraClass),
+            this.createStopRow(seq, originalSecond, lat, lon, 0, 1, sat, sensorValues, extraClass),
+            this.createStopRow(seq, originalSecond + stopDuration, lat, lon, 0, 0, sat, sensorValues, extraClass),
           ];
 
           if (isPause) {
             stopRows.push(
-              this.createStopRow(seq, originalSecond + stopDuration + secondInterval, lat, lon, 0, 1, sat, temp1, temp2, fuel, extraClass)
+              this.createStopRow(seq, originalSecond + stopDuration + secondInterval, lat, lon, 0, 1, sat, sensorValues, extraClass)
             );
           }
 
@@ -2175,7 +2265,24 @@
           this.recalculateSeconds();
         }
 
-        createStopRow(seqValue, secondValue, lat, lon, speed, acc, sat, temp1, temp2, fuel, extraClass = "") {
+        readSensorValues(row) {
+          const values = {};
+          row.querySelectorAll(".sensor-input").forEach((input) => {
+            values[input.dataset.sensor] = input.value;
+          });
+          return values;
+        }
+
+        // Digital input di stop row default mengikuti ACC; sensor lain menyalin nilai baris asal.
+        createStopRow(seqValue, secondValue, lat, lon, speed, acc, sat, sensorValues, extraClass = "") {
+          const sensorCells = this.activeSensors
+            .map((sensor) =>
+              this.buildSensorCell(
+                sensor,
+                sensor.type === "digital" ? acc : sensorValues[sensor.key] || 0
+              )
+            )
+            .join("");
           const tr = document.createElement("tr");
           tr.classList.add("stop-row");
           if (extraClass) {
@@ -2195,15 +2302,7 @@
                 <option value="0" ${acc === 0 ? "selected" : ""}>0</option>
               </select>
             </td>
-            <td>
-              <select class="form-select form-select-sm digital-input">
-                <option value="1" ${acc === 1 ? "selected" : ""}>1</option>
-                <option value="0" ${acc === 0 ? "selected" : ""}>0</option>
-              </select>
-            </td>
-            <td><input type="number" class="form-control form-control-sm temp1-input" value="${temp1 || 0}"></td>
-            <td><input type="number" class="form-control form-control-sm temp2-input" value="${temp2 || 0}"></td>
-            <td><input type="number" step="0.1" class="form-control form-control-sm ultrasonic-input" value="${fuel || 0}"></td>
+            ${sensorCells}
             <td>${this.buildActionSelect()}</td>
           `;
 
@@ -2267,22 +2366,30 @@
               ? plateValue.trim().replace(/[^a-zA-Z0-9\-]/g, "")
               : "NO-LICENSE-PLATE";
 
-          let content =
-            "second,Longitude,Latitude,Satellites,Speed,acc,digitalInput2,ultrasonicFuel,dallasTemperature1,dallasTemperature2\n";
+          const header = [
+            "second",
+            "Longitude",
+            "Latitude",
+            "Satellites",
+            "Speed",
+            "acc",
+            ...this.activeSensors.map((sensor) => sensor.key),
+          ];
+          let content = header.join(",") + "\n";
 
           rows.forEach((row) => {
-            const second = row.querySelector(".second-input").value;
-            const lon = row.querySelector(".lon").innerText;
-            const lat = row.querySelector(".lat").innerText;
-            const sat = row.querySelector(".sat").innerText;
-            const speed = row.querySelector(".speed-input").value;
-            const acc = row.querySelector(".acc-input").value;
-            const digital = row.querySelector(".digital-input").value;
-            const temp1 = row.querySelector(".temp1-input").value;
-            const temp2 = row.querySelector(".temp2-input").value;
-            const fuel = row.querySelector(".ultrasonic-input").value;
+            const sensorValues = this.readSensorValues(row);
+            const values = [
+              row.querySelector(".second-input").value,
+              row.querySelector(".lon").innerText,
+              row.querySelector(".lat").innerText,
+              row.querySelector(".sat").innerText,
+              row.querySelector(".speed-input").value,
+              row.querySelector(".acc-input").value,
+              ...this.activeSensors.map((sensor) => sensorValues[sensor.key]),
+            ];
 
-            content += `${second},${lon},${lat},${sat},${speed},${acc},${digital},${fuel},${temp1},${temp2}\n`;
+            content += values.join(",") + "\n";
           });
 
           const blob = new Blob([content], { type: "text/plain" });
@@ -2305,13 +2412,6 @@
             second: document.getElementById("second"),
             minSpeed: document.getElementById("minSpeed"),
             maxSpeed: document.getElementById("maxSpeed"),
-            minTemp1: document.getElementById("minTemp1"),
-            maxTemp1: document.getElementById("maxTemp1"),
-            minTemp2: document.getElementById("minTemp2"),
-            maxTemp2: document.getElementById("maxTemp2"),
-            intervalFuel: document.getElementById("intervalFuel"),
-            minFuel: document.getElementById("minFuel"),
-            maxFuel: document.getElementById("maxFuel"),
             result: document.getElementById("result"),
             mapPointCount: document.getElementById("mapPointCount"),
             mapLineCount: document.getElementById("mapLineCount"),
@@ -2349,6 +2449,16 @@
             resultContainer: this.elements.result,
             inputs: this.elements,
           });
+
+          // Link Metabase cek mapping sensor, license_plate diisi dari Plat Nomor.
+          const updateMetabaseLinks = () => {
+            const plate = encodeURIComponent(this.elements.licensePlate.value.trim());
+            document.querySelectorAll(".metabase-link").forEach((link) => {
+              link.href = `https://dashboard.mceasy.com/question/13762-get-device-sensor?license_plate=${plate}&imei=`;
+            });
+          };
+          this.elements.licensePlate.addEventListener("input", updateMetabaseLinks);
+          updateMetabaseLinks();
 
           this.geofenceManager = new GeofenceManager({
             map: this.mapManager.map,
