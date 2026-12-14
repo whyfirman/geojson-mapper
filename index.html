@@ -595,6 +595,13 @@
                       <label class="form-label mb-0">Daftar Geofence</label>
                       <small id="geofenceMode" class="helper-text">Mode: Create</small>
                     </div>
+                    <input
+                      type="search"
+                      id="geofenceSearch"
+                      class="form-control form-control-sm mb-2"
+                      placeholder="Cari geofence (nama / tipe)..."
+                      autocomplete="off"
+                    />
                     <div id="geofenceList" class="geofence-list"></div>
                   </div>
                 </div>
@@ -733,6 +740,12 @@
               </li>
               <li>Klik <strong>Simpan Geofence</strong>.</li>
             </ol>
+            <p class="mb-1">
+              Untuk mencari geofence, ketik di kolom <strong>Cari geofence</strong>
+              di atas <strong>Daftar Geofence</strong> (berdasarkan nama atau tipe:
+              <code>polygon</code> / <code>circle</code>). Filter hanya berlaku pada
+              daftar, bukan pada peta.
+            </p>
             <p class="mb-1">Tombol pada tiap geofence di <strong>Daftar Geofence</strong>:</p>
             <ul>
               <li><strong>Fokus</strong>: zoom ke geofence itu.</li>
@@ -1335,6 +1348,15 @@
             fillOpacity: 0.26,
           };
 
+          this.searchEl = document.getElementById("geofenceSearch");
+          this.searchTerm = "";
+          if (this.searchEl) {
+            this.searchEl.addEventListener("input", () => {
+              this.searchTerm = this.searchEl.value.trim().toLowerCase();
+              this.renderList();
+            });
+          }
+
           this.loadFromStorage();
           this.bindFieldEvents();
           this.syncTypeUi();
@@ -1615,7 +1637,21 @@
             return;
           }
 
-          this.listEl.innerHTML = this.geofences
+          const visible = this.searchTerm
+            ? this.geofences.filter((g) =>
+                `${g.name} ${g.type || "polygon"}`
+                  .toLowerCase()
+                  .includes(this.searchTerm)
+              )
+            : this.geofences;
+
+          if (visible.length === 0) {
+            this.listEl.innerHTML =
+              '<div class="geofence-empty">Geofence tidak ditemukan.</div>';
+            return;
+          }
+
+          this.listEl.innerHTML = visible
             .map((geofence) => {
               const activeClass =
                 geofence.id === (this.activeId || this.editingId) ? " active" : "";
