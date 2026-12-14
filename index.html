@@ -1207,7 +1207,34 @@
             throw new Error("Rute OSRM tidak ditemukan.");
           }
 
-          return coordinates.map(([lng, lat]) => L.latLng(lat, lng));
+          // Lokasi titik stop setelah di-snap OSRM ke jalan (urut sesuai input).
+          const snapped = (data.waypoints || []).map((w) =>
+            L.latLng(w.location[1], w.location[0])
+          );
+
+          return {
+            latLngs: coordinates.map(([lng, lat]) => L.latLng(lat, lng)),
+            snapped,
+          };
+        }
+
+        // Titik-titik jalan terdekat dari sebuah koordinat (sudah di-snap OSRM).
+        async fetchOsrmNearest(lat, lng, number = 20) {
+          const url =
+            `https://router.project-osrm.org/nearest/v1/driving/${lng},${lat}` +
+            `?number=${number}`;
+
+          const response = await fetch(url);
+          if (!response.ok) {
+            throw new Error(`OSRM nearest error ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (data.code !== "Ok" || !Array.isArray(data.waypoints)) {
+            return [];
+          }
+
+          return data.waypoints.map((w) => L.latLng(w.location[1], w.location[0]));
         }
 
         // Buat satu polyline yang melewati semua stop berurutan.
@@ -1216,19 +1243,68 @@
           const chunkSize = 25;
           const latLngs = [];
           let fallbackCount = 0;
+          // Indeks vertex polyline tempat tiap stop dilewati + lokasi snap-nya.
+          const anchors = new Array(stops.length).fill(null);
 
           for (let i = 0; i < stops.length - 1; i += chunkSize - 1) {
             const chunk = stops.slice(i, i + chunkSize);
             let segment;
+            let snapped;
 
             try {
-              segment = await this.fetchOsrmRoute(chunk);
+              ({ latLngs: segment, snapped } = await this.fetchOsrmRoute(chunk));
             } catch (error) {
               segment = chunk.map((p) => L.latLng(p.lat, p.lng));
+              snapped = segment;
               fallbackCount += 1;
             }
 
-            latLngs.push(...(latLngs.length ? segment.slice(1) : segment));
+            const hadPoints = latLngs.length > 0;
+            const base = hadPoints ? latLngs.length - 1 : 0;
+            latLngs.push(...(hadPoints ? segment.slice(1) : segment));
+
+            // Cari vertex tiap stop, maju terus dari stop sebelumnya.
+            let from = base;
+            chunk.forEach((stop, k) => {
+              const target = snapped[k] || segment[0];
+              let best = -1;
+              let bestDist = Infinity;
+              for (let v = from; v < latLngs.length; v++) {
+                const d = latLngs[v].distanceTo(target);
+                if (d < bestDist) {
+                  best = v;
+                  bestDist = d;
+                  if (d < 0.5) break;
+                }
+              }
+              from = best;
+              if (anchors[i + k] === null) {
+                anchors[i + k] = { index: best, snapped: latLngs[best] };
+              }
+            });
+          }
+
+          // OSRM memindahkan titik stop ke jalan terdekat, yang bisa berada di
+          // luar geofence. Jika begitu, belokkan rute dari jalan ke titik dalam
+          // geofence lalu kembali, supaya geofence pasti dimasuki.
+          let detourCount = 0;
+          for (let s = stops.length - 1; s >= 0; s--) {
+            const stop = stops[s];
+            const anchor = anchors[s];
+            if (!stop.contains || !stop.target || !anchor) continue;
+            if (stop.contains(anchor.snapped)) continue;
+
+            const inside = L.latLng(stop.target.lat, stop.target.lng);
+            if (s === 0) {
+              // stop pertama: rute harus MULAI di dalam geofence
+              latLngs.unshift(inside);
+            } else if (s === stops.length - 1) {
+              // stop terakhir: rute harus BERAKHIR di dalam geofence
+              latLngs.push(inside);
+            } else {
+              latLngs.splice(anchor.index + 1, 0, inside, anchor.snapped);
+            }
+            detourCount += 1;
           }
 
           // Sisipkan titik di segmen panjang agar jarak antar titik <= maxSpacing
@@ -1303,7 +1379,7 @@
           this.syncMapToGeoJson();
           this.fitToDrawnItems();
 
-          return { pointCount: latLngs.length, fallbackCount };
+          return { pointCount: latLngs.length, fallbackCount, detourCount };
         }
 
         fitToDrawnItems() {
@@ -1455,6 +1531,136 @@
             lat: geofence.coordinates.reduce((sum, p) => sum + p.lat, 0) / total,
             lng: geofence.coordinates.reduce((sum, p) => sum + p.lng, 0) / total,
           };
+        }
+
+        // Apakah latLng berada di dalam geofence (circle atau polygon).
+        containsPoint(geofence, latLng) {
+          if (geofence.type === "circle") {
+            const c = geofence.coordinates[0];
+            return latLng.distanceTo(L.latLng(c.lat, c.lng)) <= geofence.radius;
+          }
+
+          // ray casting
+          const pts = geofence.coordinates;
+          let inside = false;
+          for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const a = pts[i];
+            const b = pts[j];
+            if (
+              a.lat > latLng.lat !== b.lat > latLng.lat &&
+              latLng.lng < ((b.lng - a.lng) * (latLng.lat - a.lat)) / (b.lat - a.lat) + a.lng
+            ) {
+              inside = !inside;
+            }
+          }
+          return inside;
+        }
+
+        // Di dalam geofence dengan jarak aman >= margin meter dari tepi
+        // (dicek lewat 4 titik di sekelilingnya).
+        containsWithMargin(geofence, latLng, margin) {
+          if (!this.containsPoint(geofence, latLng)) return false;
+
+          const dLat = margin / 111320;
+          const dLng = margin / (111320 * Math.cos((latLng.lat * Math.PI) / 180) || 1);
+          return [
+            [dLat, 0],
+            [-dLat, 0],
+            [0, dLng],
+            [0, -dLng],
+          ].every(([a, b]) =>
+            this.containsPoint(geofence, L.latLng(latLng.lat + a, latLng.lng + b))
+          );
+        }
+
+        // Titik yang pasti di dalam geofence: pusat, atau (polygon cekung)
+        // titik grid di dalam bounding box yang terdekat dengan pusat.
+        getInteriorPoint(geofence) {
+          const center = this.getCenter(geofence);
+          if (this.containsPoint(geofence, L.latLng(center.lat, center.lng))) {
+            return center;
+          }
+
+          const lats = geofence.coordinates.map((p) => p.lat);
+          const lngs = geofence.coordinates.map((p) => p.lng);
+          const minLat = Math.min(...lats);
+          const maxLat = Math.max(...lats);
+          const minLng = Math.min(...lngs);
+          const maxLng = Math.max(...lngs);
+          let best = geofence.coordinates[0];
+          let bestDist = Infinity;
+          const steps = 20;
+
+          for (let i = 0; i <= steps; i++) {
+            for (let j = 0; j <= steps; j++) {
+              const point = {
+                lat: minLat + ((maxLat - minLat) * i) / steps,
+                lng: minLng + ((maxLng - minLng) * j) / steps,
+              };
+              const latLng = L.latLng(point.lat, point.lng);
+              const d = latLng.distanceTo(L.latLng(center.lat, center.lng));
+              if (d < bestDist && this.containsPoint(geofence, latLng)) {
+                best = point;
+                bestDist = d;
+              }
+            }
+          }
+
+          return best;
+        }
+
+        // Beberapa titik sampel di dalam geofence (pusat lebih dulu), dipakai
+        // untuk mencari jalan yang berada di dalam area.
+        getSamplePoints(geofence, max = 6) {
+          const center = this.getCenter(geofence);
+          const centerLatLng = L.latLng(center.lat, center.lng);
+          const samples = [this.getInteriorPoint(geofence)];
+
+          let candidates = [];
+          if (geofence.type === "circle") {
+            const r = geofence.radius * 0.6;
+            const dLat = r / 111320;
+            const dLng = r / (111320 * Math.cos((center.lat * Math.PI) / 180) || 1);
+            for (let k = 0; k < 8; k++) {
+              const angle = (k * Math.PI) / 4;
+              candidates.push({
+                lat: center.lat + dLat * Math.sin(angle),
+                lng: center.lng + dLng * Math.cos(angle),
+              });
+            }
+          } else {
+            const lats = geofence.coordinates.map((p) => p.lat);
+            const lngs = geofence.coordinates.map((p) => p.lng);
+            const minLat = Math.min(...lats);
+            const maxLat = Math.max(...lats);
+            const minLng = Math.min(...lngs);
+            const maxLng = Math.max(...lngs);
+            const steps = 6;
+            for (let i = 1; i < steps; i++) {
+              for (let j = 1; j < steps; j++) {
+                const point = {
+                  lat: minLat + ((maxLat - minLat) * i) / steps,
+                  lng: minLng + ((maxLng - minLng) * j) / steps,
+                };
+                if (this.containsPoint(geofence, L.latLng(point.lat, point.lng))) {
+                  candidates.push(point);
+                }
+              }
+            }
+          }
+
+          // sebar: ambil berselang dari daftar yang diurutkan menurut jarak ke pusat
+          candidates.sort(
+            (a, b) =>
+              L.latLng(a.lat, a.lng).distanceTo(centerLatLng) -
+              L.latLng(b.lat, b.lng).distanceTo(centerLatLng)
+          );
+          const step = Math.max(1, Math.floor(candidates.length / (max - 1)));
+          for (let i = 0; i < candidates.length && samples.length < max; i += step) {
+            samples.push(candidates[i]);
+          }
+
+          return samples;
         }
 
         parseCoordinateText(text) {
@@ -1743,6 +1949,8 @@
           this.countEl = options.countEl;
           this.statusEl = options.statusEl;
           this.buildBtn = options.buildBtn;
+          // geofence (JSON) -> titik jalan di dalamnya atau null; hemat request OSRM.
+          this.roadPointCache = new Map();
           this.clearBtn = options.clearBtn;
           this.storageKey = "geojson-mapper-visits";
           this.visits = [];
@@ -1893,6 +2101,30 @@
             .join("");
         }
 
+        // Titik jalan (hasil snap OSRM) yang berada di dalam geofence, atau null
+        // jika tidak ada. Dicoba dari pusat, lalu dari beberapa titik sampel.
+        async findRoadPointInside(geofence) {
+          const samples = this.geofenceManager.getSamplePoints(geofence);
+
+          for (const sample of samples) {
+            const roads = await this.mapManager.fetchOsrmNearest(sample.lat, sample.lng, 20);
+            // Utamakan titik yang agak jauh dari tepi: titik tepat di batas bisa
+            // jatuh ke luar saat OSRM men-snap ulang waktu membuat rute.
+            const hit =
+              roads.find((latLng) =>
+                this.geofenceManager.containsWithMargin(geofence, latLng, 5)
+              ) ||
+              roads.find((latLng) =>
+                this.geofenceManager.containsPoint(geofence, latLng)
+              );
+            if (hit) {
+              return { lat: hit.lat, lng: hit.lng };
+            }
+          }
+
+          return null;
+        }
+
         async buildRoute() {
           const stops = [];
 
@@ -1905,7 +2137,15 @@
               return;
             }
 
-            stops.push({ name: geofence.name, lat: center.lat, lng: center.lng });
+            stops.push({
+              name: geofence.name,
+              lat: center.lat,
+              lng: center.lng,
+              target: this.geofenceManager.getInteriorPoint(geofence),
+              geofence,
+              contains: (latLng) =>
+                this.geofenceManager.containsPoint(geofence, latLng),
+            });
           });
 
           if (stops.length < 2) {
@@ -1913,14 +2153,63 @@
           }
 
           this.buildBtn.disabled = true;
-          this.setStatus("Menghitung rute lewat OSRM...");
 
           try {
+            // Cari titik jalan di dalam tiap geofence supaya rute tetap
+            // mengikuti jalan saat masuk. Jika tidak ada, stop tetap di
+            // pusat dan dibelokkan lurus (lihat buildRouteThroughPoints).
+            const noRoad = new Set();
+            const unique = new Map();
+            stops.forEach((stop) => {
+              const key = JSON.stringify(stop.geofence);
+              if (!unique.has(key)) unique.set(key, stop.geofence);
+            });
+
+            let done = 0;
+            for (const [key, geofence] of unique) {
+              done += 1;
+              this.setStatus(
+                `Mencari jalan di dalam geofence ${done}/${unique.size}...`
+              );
+              if (!this.roadPointCache.has(key)) {
+                try {
+                  this.roadPointCache.set(key, await this.findRoadPointInside(geofence));
+                } catch (error) {
+                  // jaringan/OSRM gagal: jangan di-cache, pakai fallback
+                  this.roadPointCache.delete(key);
+                }
+              }
+            }
+
+            stops.forEach((stop) => {
+              const road = this.roadPointCache.get(JSON.stringify(stop.geofence));
+              if (road) {
+                stop.lat = road.lat;
+                stop.lng = road.lng;
+              } else {
+                noRoad.add(stop.name);
+              }
+            });
+
+            this.setStatus("Menghitung rute lewat OSRM...");
             const result = await this.mapManager.buildRouteThroughPoints(stops);
+            const notes = [];
+            if (noRoad.size > 0) {
+              const names = [...noRoad];
+              notes.push(
+                `tidak ada jalan di dalam: ${names.slice(0, 3).join(", ")}` +
+                  (names.length > 3 ? `, +${names.length - 3} lainnya` : "")
+              );
+            }
+            if (result.fallbackCount > 0) {
+              notes.push(`${result.fallbackCount} segmen memakai garis lurus karena OSRM gagal`);
+            }
+            if (result.detourCount > 0) {
+              notes.push(`${result.detourCount} stop disambung ke titik geofence karena jalan terdekat di luar area`);
+            }
             this.setStatus(
-              result.fallbackCount > 0
-                ? `Selesai, ${result.fallbackCount} segmen memakai garis lurus karena OSRM gagal.`
-                : `Selesai: ${stops.length} stop, ${result.pointCount} titik polyline.`
+              `Selesai: ${stops.length} stop, ${result.pointCount} titik polyline` +
+                (notes.length ? ` (${notes.join("; ")}).` : ".")
             );
           } finally {
             this.buildBtn.disabled = false;
